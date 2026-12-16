@@ -196,3 +196,23 @@ footer p { font-size: 13px; color: var(--exp-ink-muted); margin: 0; }
   h1 { font-size: 23px; }
   #price { font-size: 21px; }
 }
+
+/* ── 8구간 가격대 버튼 (2026-12-17) ───────────────────────────── */
+.choices.bands {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.choices.bands .choice {
+  width: 100%;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.choices.bands .choice.on {
+  background: #1d1d1f;
+  color: #fff;
+  border-color: #1d1d1f;
+}
+@media (max-width: 380px) {
+  .choices.bands { grid-template-columns: 1fr; }
+}

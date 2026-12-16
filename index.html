@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>이 재킷, 얼마일까요?</title>
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 
@@ -46,20 +46,22 @@
     <p class="hint" id="image-hint"></p>
   </section>
 
-  <!-- ── 3. 가격 입력 + 제출 ───────────────────────────────── -->
+  <!-- ── 3. 가격대 선택 + 제출 ─────────────────────────────── -->
   <section id="step-price" class="step" hidden>
     <p class="progress">2 / 2</p>
     <h2>검정 가죽 재킷의 가격은 얼마일까요?</h2>
-    <div class="field">
-      <label for="price" class="sr-only">가격 (원)</label>
-      <div class="price-row">
-        <input id="price" type="text" inputmode="numeric" autocomplete="off"
-               placeholder="0" aria-describedby="price-hint">
-        <span class="unit" aria-hidden="true">원</span>
-      </div>
-      <p class="hint" id="price-hint">숫자만 입력해 주세요. 예) 890000</p>
-      <p class="notice" id="price-error" hidden></p>
+    <p class="hint">가장 가깝다고 생각하는 구간 하나를 고르세요.</p>
+    <div class="choices bands" id="bands" role="radiogroup" aria-label="가격대">
+      <button type="button" class="choice" role="radio" aria-checked="false" data-track-id="band_1" data-band="1">5만원 미만</button>
+      <button type="button" class="choice" role="radio" aria-checked="false" data-track-id="band_2" data-band="2">5 ~ 10만원</button>
+      <button type="button" class="choice" role="radio" aria-checked="false" data-track-id="band_3" data-band="3">10 ~ 15만원</button>
+      <button type="button" class="choice" role="radio" aria-checked="false" data-track-id="band_4" data-band="4">15 ~ 20만원</button>
+      <button type="button" class="choice" role="radio" aria-checked="false" data-track-id="band_5" data-band="5">20 ~ 30만원</button>
+      <button type="button" class="choice" role="radio" aria-checked="false" data-track-id="band_6" data-band="6">30 ~ 50만원</button>
+      <button type="button" class="choice" role="radio" aria-checked="false" data-track-id="band_7" data-band="7">50 ~ 100만원</button>
+      <button type="button" class="choice" role="radio" aria-checked="false" data-track-id="band_8" data-band="8">100만원 이상</button>
     </div>
+    <p class="notice" id="price-error" hidden></p>
     <button type="button" class="primary" data-track-id="submit" id="btn-submit" disabled>
       제출
     </button>
@@ -81,7 +83,7 @@
   <p>데이터리터러시 기말발표 · 수업 과제용 · 개인정보를 수집하지 않습니다 <span id="version"></span></p>
 </footer>
 
-<script src="config.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="config.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
