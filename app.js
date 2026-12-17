@@ -14,7 +14,7 @@
 
   // index.html 의 ?v= 와 같이 올린다. 푸터와 콘솔에 찍혀서
   // "옛 버전이 캐시돼 있는지"를 눈으로 확인할 수 있다.
-  var APP_VERSION = "2";
+  var APP_VERSION = "3";
 
   // ── 조용히 죽지 않게 한다 ────────────────────────────────────────
   // 스크립트가 에러로 멈추면 버튼이 아무 반응을 하지 않는다.
@@ -40,8 +40,7 @@
   // ── HTML 과 JS 의 버전이 어긋났는지 먼저 본다 ────────────────────
   // (브라우저가 옛 app.js 를 캐시한 채 새 index.html 을 받은 경우)
   var REQUIRED_IDS = ["step-intro", "step-image", "step-price", "step-done",
-                      "stimulus", "bands", "btn-start", "btn-image-next",
-                      "btn-submit"];
+                      "stimulus", "bands", "btn-start", "btn-image-next"];
   var missingIds = REQUIRED_IDS.filter(function (id) {
     return !document.getElementById(id);
   });
@@ -233,7 +232,6 @@
   var btnImageNext = $("btn-image-next");
   var bandsBox     = $("bands");
   var priceError   = $("price-error");
-  var btnSubmit    = $("btn-submit");
   var submitError  = $("submit-error");
   var doneStatus   = $("done-status");
 
@@ -369,50 +367,43 @@
 
   function formatPrice(n) { return n.toLocaleString("ko-KR"); }
 
-  // ── 3. 가격대 선택 ────────────────────────────────────────────────
-  // 자유 입력 대신 8구간 객관식을 쓴다. 이전 실험에서 자유 입력은
-  // 한 집단의 응답 범위가 11배까지 벌어져(14,000~159,000원) 분산이 터졌다.
-  var BAND_LABELS = ["5만원 미만", "5 ~ 10만원", "10 ~ 15만원", "15 ~ 20만원", "20 ~ 30만원", "30 ~ 50만원", "50 ~ 100만원", "100만원 이상"];
-  var selectedBand = null;
+  // ── 3. 가격대 선택 = 즉시 제출 ────────────────────────────────────
+  // 2026-12-17 18:0x 변경: 별도 제출 버튼을 없앴다.
+  // 구간을 고른 19명 중 6명이 제출 버튼을 누르지 않고 떠났기 때문이다.
+  // 문항이 하나뿐이라 선택 자체를 응답으로 본다.
+  var BAND_LABELS = ["5만원 미만","5 ~ 10만원","10 ~ 15만원","15 ~ 20만원",
+                     "20 ~ 30만원","30 ~ 50만원","50 ~ 100만원","100만원 이상"];
 
-  Array.prototype.forEach.call(bandsBox.querySelectorAll(".choice"), function (btn) {
-    btn.addEventListener("click", function () {
-      selectedBand = parseInt(btn.getAttribute("data-band"), 10);
-      Array.prototype.forEach.call(bandsBox.querySelectorAll(".choice"), function (b) {
-        b.setAttribute("aria-checked", String(b === btn));
-        b.classList.toggle("on", b === btn);
-      });
-      btnSubmit.disabled = false;
-      priceError.hidden = true;
-      if (!priceTracked) { priceTracked = true; track("price_input", { band: selectedBand }); }
-    });
-  });
-
-  // ── 4. 제출 ───────────────────────────────────────────────────────
-  btnSubmit.addEventListener("click", function () {
-    if (selectedBand === null) {
-      priceError.textContent = "가격대를 하나 골라 주세요.";
-      priceError.hidden = false;
-      return;
-    }
+  function submitBand(band, btn) {
     if (state.submitted) { show("done"); return; }
-
-    btnSubmit.disabled = true;
     state.submitted = true;
     saveState();
 
+    Array.prototype.forEach.call(bandsBox.querySelectorAll(".choice"), function (b) {
+      b.setAttribute("aria-checked", String(b === btn));
+      b.classList.toggle("on", b === btn);
+      b.disabled = true;
+    });
+
+    track("price_input", { band: band });
     enqueue("ladder_responses", {
       participant_id: state.participantId,
       variant: state.variant,
-      band: selectedBand,
-      band_label: BAND_LABELS[selectedBand - 1],
+      band: band,
+      band_label: BAND_LABELS[band - 1],
       is_test: state.isTest,
       button_clicks: buttonClicks,
       client_ts: new Date().toISOString()
     });
-    track("submit", { band: selectedBand });
-    show("done");
+    track("submit", { band: band });
     flush();
+    setTimeout(function () { show("done"); }, 260);   // 선택이 보이게 잠깐 둔다
+  }
+
+  Array.prototype.forEach.call(bandsBox.querySelectorAll(".choice"), function (btn) {
+    btn.addEventListener("click", function () {
+      submitBand(parseInt(btn.getAttribute("data-band"), 10), btn);
+    });
   });
 
   // ── 완료 화면의 전송 상태 ─────────────────────────────────────────
